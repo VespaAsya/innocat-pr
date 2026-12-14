@@ -609,4 +609,80 @@ for(const b of document.querySelectorAll('[data-share]')) b.addEventListener('cl
 });
 dialog.querySelector('.share-close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close();}});
+</script>
+<script>
+(() => {
+  const photoPath = location.pathname.includes('/cats/') ? '../photos/fiona.jpg' : 'photos/fiona.jpg';
+  const paragraphs = [
+    'Тайчик ищет дом.',
+    'Тайчика нашли на парковке: две недели он бродил по холоду.',
+    'Красивые голубые глаза, ласковый плюшевый медведь. Возраст около 3 лет.',
+    'Проведены обработки и кастрация.'
+  ];
+  const bodyText = paragraphs.join('\n\n');
+  const contactText = 'Написать волонтёру: https://t.me/inno_cat?direct';
+  const card = document.getElementById('fiona');
+  if (!card) return;
+  document.title = 'Тайчик ищет дом · Inno Cat';
+  const heading = document.querySelector('.section-heading h2');
+  if (heading) heading.textContent = 'Тайчик ищет дом.';
+  const image = card.querySelector('img');
+  if (image) {
+    image.src = photoPath;
+    image.removeAttribute('srcset');
+    image.alt = 'Тайчик';
+  }
+  const name = card.querySelector('figcaption span');
+  if (name) name.textContent = 'Тайчик';
+  const post = card.querySelector('.cat-post');
+  if (post) {
+    post.replaceChildren(...paragraphs.map((text, index) => {
+      const p = document.createElement('p');
+      if (index === 0) {
+        const strong = document.createElement('strong');
+        strong.textContent = text;
+        p.append(strong);
+      } else {
+        p.textContent = text;
+      }
+      return p;
+    }));
+  }
+  const shareButton = card.querySelector('[data-share="fiona"]');
+  const dialog = document.getElementById('share-dialog');
+  if (!shareButton || !dialog) return;
+  shareButton.addEventListener('click', () => {
+    const title = document.getElementById('share-title');
+    const headline = document.getElementById('share-headline');
+    const preview = document.getElementById('share-preview-photo');
+    const text = document.getElementById('share-text');
+    const download = document.getElementById('share-download');
+    const photo = document.getElementById('share-photo');
+    if (title) title.textContent = 'Поделиться: Тайчик';
+    if (headline) headline.textContent = paragraphs[0];
+    if (preview) {
+      preview.src = photoPath;
+      preview.alt = 'Тайчик';
+    }
+    if (text) {
+      text.replaceChildren();
+      text.append(document.createTextNode(bodyText + '\n\n'));
+      const link = document.createElement('a');
+      link.href = 'https://t.me/inno_cat?direct';
+      link.textContent = 'Написать волонтёру';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'post-contact';
+      text.append(link);
+    }
+    if (download) {
+      download.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('\uFEFF' + bodyText + '\n\n' + contactText + '\n');
+      download.download = 'Тайчик — Inno Cat.txt';
+    }
+    if (photo) {
+      photo.href = photoPath;
+      photo.download = 'taychik.jpg';
+    }
+  });
+})();
 </script></body></html>
